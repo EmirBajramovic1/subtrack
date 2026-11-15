@@ -61,6 +61,24 @@ export default function HomeScreen() {
     setAttempt((previous) => previous + 1);
   }
 
+  function confirmDelete(subscription: Subscription) {
+    Alert.alert(
+      "Delete subscription?",
+      `"${subscription.service_name}" will be removed.`,
+      [
+        { text: "Cancel", style: "cancel" },
+        {
+          text: "Delete",
+          style: "destructive",
+          onPress: () =>
+            setSubscriptions((list) =>
+              list.filter((item) => item.id !== subscription.id),
+            ),
+        },
+      ],
+    );
+  }
+
   async function refresh() {
     if (refreshing || status === "loading") return;
 
@@ -123,7 +141,11 @@ export default function HomeScreen() {
       numColumns={columns}
       columnWrapperStyle={columns > 1 ? { gap: Spacing.md } : undefined}
       renderItem={({ item }) => (
-        <SubscriptionCard subscription={item} style={{ width: cardWidth }} />
+        <SubscriptionCard
+          subscription={item}
+          onLongPress={() => confirmDelete(item)}
+          style={{ width: cardWidth }}
+        />
       )}
       ItemSeparatorComponent={() => <View style={{ height: Spacing.md }} />}
       ListEmptyComponent={

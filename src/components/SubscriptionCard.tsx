@@ -14,11 +14,13 @@ import type { Subscription } from "@/types";
 
 type SubscriptionCardProps = {
   subscription: Subscription;
+  onLongPress: () => void;
   style?: StyleProp<ViewStyle>;
 };
 
 export default function SubscriptionCard({
   subscription,
+  onLongPress,
   style,
 }: SubscriptionCardProps) {
   const theme = useTheme();
@@ -45,6 +47,11 @@ export default function SubscriptionCard({
   return (
     <Pressable
       onPress={() => console.log("Open", subscription.id)}
+      onLongPress={onLongPress}
+      accessibilityRole="button"
+      accessibilityLabel={`${subscription.service_name}, ${subscription.price.toFixed(2)} KM, billed ${subscription.billing_cycle}, next renewal ${subscription.next_renewal_date.split("-").reverse().join(".")}`}
+      accessibilityHint="Long press to delete"
+      android_ripple={{ color: theme.border }}
       style={({ pressed }) => [
         styles.card,
         {
@@ -95,7 +102,8 @@ export default function SubscriptionCard({
         </View>
 
         <Text style={[styles.details, { color: theme.muted }]}>
-          Next renewal: {subscription.next_renewal_date.split("-").reverse().join(".")}
+          Next renewal:{" "}
+          {subscription.next_renewal_date.split("-").reverse().join(".")}
         </Text>
       </View>
     </Pressable>
