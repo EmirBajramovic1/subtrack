@@ -1,11 +1,11 @@
 # SubTrack
 
-SubTrack is a mobile application that helps users manage their recurring subscriptions and track monthly and yearly expenses. Users can add subscriptions, monitor upcoming renewal dates, and view their total subscription costs in one place.
+SubTrack is a mobile application for tracking recurring subscriptions and monthly and yearly expenses. It currently uses mock data; adding subscriptions and persistent storage are planned for later labs.
 
 ## Technologies
 
 - React Native
-- Expo SDK 57
+- Expo SDK 58
 - TypeScript
 - Expo Router
 - Supabase (planned)
@@ -47,6 +47,20 @@ SubTrack is a mobile application that helps users manage their recurring subscri
 - Dynamic spending summary
 - Responsive layout for phones and tablets
 - Themed Subscription Details component
+
+### Completed in Lab 6
+
+- Responsive FlatList with a scrolling header and spending summaries
+- Reusable empty state with billing-cycle-specific messages
+- Simulated API with loading, error and retry states
+- Pull-to-refresh with a themed spinner while existing cards stay visible
+- All, Monthly and Yearly filter chips
+- Newest and Highest monthly cost sorting without changing the source array
+- Long-press deletion with confirmation and updated summaries
+- Card accessibility descriptions and Android ripple feedback
+- Successfully tested scrolling through 200 temporary mock subscriptions on a phone
+
+Deletion only changes local state for now. Refreshing restores the six mock subscriptions.
 
 ## Screenshots
 
