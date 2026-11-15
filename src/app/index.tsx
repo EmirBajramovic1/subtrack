@@ -1,5 +1,8 @@
+import { useEffect, useState } from "react";
 import {
+  ActivityIndicator,
   FlatList,
+  Pressable,
   StyleSheet,
   Text,
   View,
@@ -11,13 +14,45 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import EmptyState from "@/components/EmptyState";
 import SubscriptionCard from "@/components/SubscriptionCard";
 import { FontSize, Radius, Spacing } from "@/constants/theme";
-import { subscriptions } from "@/data/subscriptions";
+import { fetchSubscriptions } from "@/data/api";
 import { useTheme } from "@/hooks/use-theme";
+import type { Subscription } from "@/types";
 
 export default function HomeScreen() {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
+  const [subscriptions, setSubscriptions] = useState<Subscription[]>([]);
+  const [status, setStatus] = useState<"loading" | "error" | "ready">("loading");
+  const [attempt, setAttempt] = useState(0);
+
+  useEffect(() => {
+    let ignore = false;
+
+    async function loadSubscriptions() {
+      try {
+        const data = await fetchSubscriptions();
+
+        if (!ignore) {
+          setSubscriptions(data);
+          setStatus("ready");
+        }
+      } catch {
+        if (!ignore) setStatus("error");
+      }
+    }
+
+    loadSubscriptions();
+
+    return () => {
+      ignore = true;
+    };
+  }, [attempt]);
+
+  function retry() {
+    setStatus("loading");
+    setAttempt((previous) => previous + 1);
+  }
 
   const columns = width >= 900 ? 3 : width >= 600 ? 2 : 1;
 
@@ -55,10 +90,34 @@ export default function HomeScreen() {
       )}
       ItemSeparatorComponent={() => <View style={{ height: Spacing.md }} />}
       ListEmptyComponent={
-        <EmptyState
-          title="No subscriptions yet"
-          message="Your subscriptions will appear here."
-        />
+        status === "loading" ? (
+          <View style={styles.statusBox}>
+            <ActivityIndicator size="large" color={theme.primary} />
+          </View>
+        ) : status === "error" ? (
+          <View style={styles.statusBox}>
+            <Text style={[styles.statusMessage, { color: theme.text }]}>
+              Could not load subscriptions
+            </Text>
+            <Pressable
+              accessibilityRole="button"
+              onPress={retry}
+              style={({ pressed }) => [
+                styles.retryButton,
+                { backgroundColor: theme.primary, opacity: pressed ? 0.6 : 1 },
+              ]}
+            >
+              <Text style={[styles.retryLabel, { color: theme.onPrimary }]}>
+                Try again
+              </Text>
+            </Pressable>
+          </View>
+        ) : (
+          <EmptyState
+            title="No subscriptions yet"
+            message="Your subscriptions will appear here."
+          />
+        )
       }
       ListHeaderComponentStyle={{ marginBottom: Spacing.md }}
       style={{ backgroundColor: theme.background }}
@@ -190,5 +249,25 @@ const styles = StyleSheet.create({
   },
   listHeader: {
     gap: Spacing.md,
+  },
+  statusBox: {
+    flex: 1,
+    alignItems: "center",
+    justifyContent: "center",
+    gap: Spacing.md,
+    padding: Spacing.lg,
+  },
+  statusMessage: {
+    fontSize: FontSize.body,
+    textAlign: "center",
+  },
+  retryButton: {
+    paddingHorizontal: Spacing.md,
+    paddingVertical: Spacing.sm,
+    borderRadius: Radius.sm,
+  },
+  retryLabel: {
+    fontSize: FontSize.body,
+    fontWeight: "bold",
   },
 });
