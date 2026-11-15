@@ -14,20 +14,24 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import EmptyState from "@/components/EmptyState";
+import FilterChip from "@/components/FilterChip";
 import SubscriptionCard from "@/components/SubscriptionCard";
 import { FontSize, Radius, Spacing } from "@/constants/theme";
 import { fetchSubscriptions } from "@/data/api";
 import { useTheme } from "@/hooks/use-theme";
-import type { Subscription } from "@/types";
+import type { BillingCycle, Subscription } from "@/types";
 
 export default function HomeScreen() {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const [subscriptions, setSubscriptions] = useState<Subscription[]>([]);
-  const [status, setStatus] = useState<"loading" | "error" | "ready">("loading");
+  const [status, setStatus] = useState<"loading" | "error" | "ready">(
+    "loading",
+  );
   const [attempt, setAttempt] = useState(0);
   const [refreshing, setRefreshing] = useState(false);
+  const [filter, setFilter] = useState<"all" | BillingCycle>("all");
 
   useEffect(() => {
     let ignore = false;
@@ -97,10 +101,14 @@ export default function HomeScreen() {
     return total + yearlyCost;
   }, 0);
 
+  const visible = subscriptions.filter(
+    (subscription) => filter === "all" || subscription.billing_cycle === filter,
+  );
+
   return (
     <FlatList
       key={columns}
-      data={subscriptions}
+      data={visible}
       refreshControl={
         <RefreshControl
           refreshing={refreshing}
@@ -143,8 +151,16 @@ export default function HomeScreen() {
           </View>
         ) : (
           <EmptyState
-            title="No subscriptions yet"
-            message="Your subscriptions will appear here."
+            title={
+              filter === "all"
+                ? "No subscriptions yet"
+                : `No ${filter} subscriptions`
+            }
+            message={
+              filter === "all"
+                ? "Your subscriptions will appear here."
+                : "Choose another billing cycle."
+            }
           />
         )
       }
@@ -220,6 +236,24 @@ export default function HomeScreen() {
             </View>
           </View>
 
+          <View style={styles.filterRow}>
+            <FilterChip
+              label="All"
+              selected={filter === "all"}
+              onPress={() => setFilter("all")}
+            />
+            <FilterChip
+              label="Monthly"
+              selected={filter === "monthly"}
+              onPress={() => setFilter("monthly")}
+            />
+            <FilterChip
+              label="Yearly"
+              selected={filter === "yearly"}
+              onPress={() => setFilter("yearly")}
+            />
+          </View>
+
           <Text style={[styles.sectionTitle, { color: theme.text }]}>
             My Subscriptions
           </Text>
@@ -278,6 +312,11 @@ const styles = StyleSheet.create({
   },
   listHeader: {
     gap: Spacing.md,
+  },
+  filterRow: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: Spacing.sm,
   },
   statusBox: {
     flex: 1,
