@@ -1,5 +1,5 @@
 import {
-  ScrollView,
+  FlatList,
   StyleSheet,
   Text,
   View,
@@ -43,7 +43,17 @@ export default function HomeScreen() {
   }, 0);
 
   return (
-    <ScrollView
+    <FlatList
+      key={columns}
+      data={subscriptions}
+      keyExtractor={(subscription) => subscription.id}
+      numColumns={columns}
+      columnWrapperStyle={columns > 1 ? { gap: Spacing.md } : undefined}
+      renderItem={({ item }) => (
+        <SubscriptionCard subscription={item} style={{ width: cardWidth }} />
+      )}
+      ItemSeparatorComponent={() => <View style={{ height: Spacing.md }} />}
+      ListHeaderComponentStyle={{ marginBottom: Spacing.md }}
       style={{ backgroundColor: theme.background }}
       contentContainerStyle={[
         styles.container,
@@ -52,82 +62,75 @@ export default function HomeScreen() {
           paddingBottom: Spacing.md + insets.bottom,
         },
       ]}
-    >
-      <View style={styles.header}>
-        <Text style={[styles.title, { color: theme.text }]}>SubTrack</Text>
+      ListHeaderComponent={
+        <View style={styles.listHeader}>
+          <View style={styles.header}>
+            <Text style={[styles.title, { color: theme.text }]}>SubTrack</Text>
 
-        <Text style={[styles.subtitle, { color: theme.muted }]}>
-          Manage your subscriptions
-        </Text>
-      </View>
+            <Text style={[styles.subtitle, { color: theme.muted }]}>
+              Manage your subscriptions
+            </Text>
+          </View>
 
-      <View style={styles.summaryRow}>
-        <View
-          style={[
-            styles.summaryBox,
-            {
-              backgroundColor: theme.card,
-              borderColor: theme.border,
-            },
-          ]}
-        >
-          <Text style={[styles.summaryValue, { color: theme.text }]}>
-            {subscriptions.length}
-          </Text>
-          <Text style={[styles.summaryLabel, { color: theme.muted }]}>
-            Subscriptions
+          <View style={styles.summaryRow}>
+            <View
+              style={[
+                styles.summaryBox,
+                {
+                  backgroundColor: theme.card,
+                  borderColor: theme.border,
+                },
+              ]}
+            >
+              <Text style={[styles.summaryValue, { color: theme.text }]}>
+                {subscriptions.length}
+              </Text>
+              <Text style={[styles.summaryLabel, { color: theme.muted }]}>
+                Subscriptions
+              </Text>
+            </View>
+
+            <View
+              style={[
+                styles.summaryBox,
+                {
+                  backgroundColor: theme.card,
+                  borderColor: theme.border,
+                },
+              ]}
+            >
+              <Text style={[styles.summaryValue, { color: theme.text }]}>
+                {totalMonthly.toFixed(2)}
+              </Text>
+              <Text style={[styles.summaryLabel, { color: theme.muted }]}>
+                Monthly KM
+              </Text>
+            </View>
+
+            <View
+              style={[
+                styles.summaryBox,
+                {
+                  backgroundColor: theme.card,
+                  borderColor: theme.border,
+                },
+              ]}
+            >
+              <Text style={[styles.summaryValue, { color: theme.text }]}>
+                {totalYearly.toFixed(2)}
+              </Text>
+              <Text style={[styles.summaryLabel, { color: theme.muted }]}>
+                Yearly KM
+              </Text>
+            </View>
+          </View>
+
+          <Text style={[styles.sectionTitle, { color: theme.text }]}>
+            My Subscriptions
           </Text>
         </View>
-
-        <View
-          style={[
-            styles.summaryBox,
-            {
-              backgroundColor: theme.card,
-              borderColor: theme.border,
-            },
-          ]}
-        >
-          <Text style={[styles.summaryValue, { color: theme.text }]}>
-            {totalMonthly.toFixed(2)}
-          </Text>
-          <Text style={[styles.summaryLabel, { color: theme.muted }]}>
-            Monthly KM
-          </Text>
-        </View>
-
-        <View
-          style={[
-            styles.summaryBox,
-            {
-              backgroundColor: theme.card,
-              borderColor: theme.border,
-            },
-          ]}
-        >
-          <Text style={[styles.summaryValue, { color: theme.text }]}>
-            {totalYearly.toFixed(2)}
-          </Text>
-          <Text style={[styles.summaryLabel, { color: theme.muted }]}>
-            Yearly KM
-          </Text>
-        </View>
-      </View>
-
-      <Text style={[styles.sectionTitle, { color: theme.text }]}>
-        My Subscriptions
-      </Text>
-
-      <View style={styles.cardsGrid}>
-        {subscriptions.map((subscription) => (
-          <SubscriptionCard
-            key={subscription.id}
-            subscription={subscription}
-            style={{ width: cardWidth }}
-          />
-        ))}
-      </View>
-    </ScrollView>
+      }
+    />
   );
 }
 
@@ -137,7 +140,6 @@ const styles = StyleSheet.create({
     maxWidth: 1100,
     alignSelf: "center",
     paddingHorizontal: Spacing.md,
-    gap: Spacing.md,
     flexGrow: 1,
   },
   header: {
@@ -179,9 +181,7 @@ const styles = StyleSheet.create({
     fontWeight: "bold",
     marginTop: Spacing.sm,
   },
-  cardsGrid: {
-    flexDirection: "row",
-    flexWrap: "wrap",
+  listHeader: {
     gap: Spacing.md,
   },
 });
