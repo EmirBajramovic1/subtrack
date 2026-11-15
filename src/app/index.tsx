@@ -32,6 +32,7 @@ export default function HomeScreen() {
   const [attempt, setAttempt] = useState(0);
   const [refreshing, setRefreshing] = useState(false);
   const [filter, setFilter] = useState<"all" | BillingCycle>("all");
+  const [sort, setSort] = useState<"newest" | "cost">("newest");
 
   useEffect(() => {
     let ignore = false;
@@ -122,11 +123,20 @@ export default function HomeScreen() {
   const visible = subscriptions.filter(
     (subscription) => filter === "all" || subscription.billing_cycle === filter,
   );
+  const sorted = [...visible].sort((a, b) => {
+    if (sort === "newest") {
+      return b.created_at.localeCompare(a.created_at);
+    }
+
+    const monthlyA = a.billing_cycle === "monthly" ? a.price : a.price / 12;
+    const monthlyB = b.billing_cycle === "monthly" ? b.price : b.price / 12;
+    return monthlyB - monthlyA;
+  });
 
   return (
     <FlatList
       key={columns}
-      data={visible}
+      data={sorted}
       refreshControl={
         <RefreshControl
           refreshing={refreshing}
@@ -279,6 +289,18 @@ export default function HomeScreen() {
           <Text style={[styles.sectionTitle, { color: theme.text }]}>
             My Subscriptions
           </Text>
+          <View style={styles.filterRow}>
+            <FilterChip
+              label="Newest"
+              selected={sort === "newest"}
+              onPress={() => setSort("newest")}
+            />
+            <FilterChip
+              label="Highest monthly cost"
+              selected={sort === "cost"}
+              onPress={() => setSort("cost")}
+            />
+          </View>
         </View>
       }
     />
