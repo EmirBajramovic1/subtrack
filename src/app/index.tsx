@@ -8,6 +8,7 @@ import {
 
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import EmptyState from "@/components/EmptyState";
 import SubscriptionCard from "@/components/SubscriptionCard";
 import { FontSize, Radius, Spacing } from "@/constants/theme";
 import { subscriptions } from "@/data/subscriptions";
@@ -53,6 +54,12 @@ export default function HomeScreen() {
         <SubscriptionCard subscription={item} style={{ width: cardWidth }} />
       )}
       ItemSeparatorComponent={() => <View style={{ height: Spacing.md }} />}
+      ListEmptyComponent={
+        <EmptyState
+          title="No subscriptions yet"
+          message="Your subscriptions will appear here."
+        />
+      }
       ListHeaderComponentStyle={{ marginBottom: Spacing.md }}
       style={{ backgroundColor: theme.background }}
       contentContainerStyle={[
