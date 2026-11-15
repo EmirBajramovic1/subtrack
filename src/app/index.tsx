@@ -1,8 +1,10 @@
 import { useEffect, useState } from "react";
 import {
   ActivityIndicator,
+  Alert,
   FlatList,
   Pressable,
+  RefreshControl,
   StyleSheet,
   Text,
   View,
@@ -25,6 +27,7 @@ export default function HomeScreen() {
   const [subscriptions, setSubscriptions] = useState<Subscription[]>([]);
   const [status, setStatus] = useState<"loading" | "error" | "ready">("loading");
   const [attempt, setAttempt] = useState(0);
+  const [refreshing, setRefreshing] = useState(false);
 
   useEffect(() => {
     let ignore = false;
@@ -52,6 +55,22 @@ export default function HomeScreen() {
   function retry() {
     setStatus("loading");
     setAttempt((previous) => previous + 1);
+  }
+
+  async function refresh() {
+    if (refreshing || status === "loading") return;
+
+    setRefreshing(true);
+
+    try {
+      const data = await fetchSubscriptions();
+      setSubscriptions(data);
+      setStatus("ready");
+    } catch {
+      Alert.alert("Could not refresh subscriptions", "Please try again.");
+    } finally {
+      setRefreshing(false);
+    }
   }
 
   const columns = width >= 900 ? 3 : width >= 600 ? 2 : 1;
@@ -82,6 +101,16 @@ export default function HomeScreen() {
     <FlatList
       key={columns}
       data={subscriptions}
+      refreshControl={
+        <RefreshControl
+          refreshing={refreshing}
+          onRefresh={refresh}
+          tintColor={theme.primary}
+          colors={[theme.primary]}
+          progressBackgroundColor={theme.card}
+          progressViewOffset={Spacing.md}
+        />
+      }
       keyExtractor={(subscription) => subscription.id}
       numColumns={columns}
       columnWrapperStyle={columns > 1 ? { gap: Spacing.md } : undefined}
@@ -120,11 +149,11 @@ export default function HomeScreen() {
         )
       }
       ListHeaderComponentStyle={{ marginBottom: Spacing.md }}
-      style={{ backgroundColor: theme.background }}
+      style={{ backgroundColor: theme.background, marginTop: insets.top }}
       contentContainerStyle={[
         styles.container,
         {
-          paddingTop: Spacing.md + insets.top,
+          paddingTop: Spacing.md,
           paddingBottom: Spacing.md + insets.bottom,
         },
       ]}
