@@ -2,9 +2,11 @@ import { Image, ScrollView, StyleSheet, Text, View } from "react-native";
 
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import BackToList from "@/components/BackToList";
 import { FontSize, Radius, Spacing } from "@/constants/theme";
 import { useTheme } from "@/hooks/use-theme";
 import type { Subscription } from "@/types";
+import { formatDate } from "@/utils/format";
 
 type SubscriptionDetailsProps = {
   subscription: Subscription;
@@ -43,7 +45,7 @@ export default function SubscriptionDetails({
       contentContainerStyle={[
         styles.container,
         {
-          paddingTop: Spacing.md + insets.top,
+          paddingTop: Spacing.md,
           paddingBottom: Spacing.md + insets.bottom,
         },
       ]}
@@ -80,6 +82,35 @@ export default function SubscriptionDetails({
           Billed {subscription.billing_cycle}
         </Text>
 
+        <View style={styles.summaryRow}>
+          {[
+            {
+              label: "Monthly KM",
+              value: (subscription.billing_cycle === "monthly"
+                ? subscription.price
+                : subscription.price / 12
+              ).toFixed(2),
+            },
+            { label: "Yearly KM", value: yearlyCost.toFixed(2) },
+            { label: "Billing cycle", value: subscription.billing_cycle },
+          ].map(({ label, value }) => (
+            <View
+              key={label}
+              style={[
+                styles.summaryBox,
+                { backgroundColor: theme.card, borderColor: theme.border },
+              ]}
+            >
+              <Text style={[styles.summaryValue, { color: theme.text }]}>
+                {value}
+              </Text>
+              <Text style={[styles.summaryLabel, { color: theme.muted }]}>
+                {label}
+              </Text>
+            </View>
+          ))}
+        </View>
+
         <View
           style={[
             styles.card,
@@ -107,7 +138,7 @@ export default function SubscriptionDetails({
             </Text>
 
             <Text style={[styles.value, { color: theme.text }]}>
-              {subscription.next_renewal_date.split("-").reverse().join(".")}
+              {formatDate(subscription.next_renewal_date)}
             </Text>
           </View>
 
@@ -123,12 +154,62 @@ export default function SubscriptionDetails({
             </Text>
           </View>
         </View>
+        <View
+          style={[
+            styles.card,
+            {
+              backgroundColor: theme.card,
+              borderColor: theme.border,
+              gap: Spacing.sm,
+            },
+          ]}
+        >
+          <Text
+            style={[
+              styles.summaryValue,
+              { color: theme.text, marginBottom: 4 },
+            ]}
+          >
+            Notes
+          </Text>
+          <Text
+            style={[styles.cycle, { color: theme.muted, textAlign: "center" }]}
+          >
+            {subscription.notes?.trim() || "No notes for this subscription."}
+          </Text>
+        </View>
+        <BackToList />
       </View>
     </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
+  summaryRow: {
+    width: "100%",
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: Spacing.sm,
+  },
+  summaryBox: {
+    flex: 1,
+    minWidth: 90,
+    borderWidth: 1,
+    borderRadius: Radius.md,
+    padding: Spacing.sm,
+    gap: Spacing.xs,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  summaryValue: {
+    fontSize: FontSize.title,
+    fontWeight: "bold",
+    textAlign: "center",
+  },
+  summaryLabel: {
+    fontSize: FontSize.small,
+    textAlign: "center",
+  },
   container: {
     flexGrow: 1,
     paddingHorizontal: Spacing.md,

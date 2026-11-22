@@ -1,3 +1,4 @@
+import { router } from "expo-router";
 import { useEffect, useState } from "react";
 import {
   ActivityIndicator,
@@ -153,6 +154,12 @@ export default function HomeScreen() {
       renderItem={({ item }) => (
         <SubscriptionCard
           subscription={item}
+          onPress={() =>
+            router.push({
+              pathname: "/subscription/[id]",
+              params: { id: item.id },
+            })
+          }
           onLongPress={() => confirmDelete(item)}
           style={{ width: cardWidth }}
         />
@@ -197,7 +204,7 @@ export default function HomeScreen() {
         )
       }
       ListHeaderComponentStyle={{ marginBottom: Spacing.md }}
-      style={{ backgroundColor: theme.background, marginTop: insets.top }}
+      style={{ backgroundColor: theme.background }}
       contentContainerStyle={[
         styles.container,
         {

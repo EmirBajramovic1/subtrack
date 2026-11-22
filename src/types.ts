@@ -9,4 +9,5 @@ export type Subscription = {
   next_renewal_date: string;
   accent_color: string;
   created_at: string;
+  notes?: string;
 };

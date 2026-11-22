@@ -1,6 +1,7 @@
-import { Stack } from "expo-router";
+import { Link, Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 
+import { FontSize } from "@/constants/theme";
 import { useTheme } from "@/hooks/use-theme";
 
 export default function RootLayout() {
@@ -25,9 +26,24 @@ export default function RootLayout() {
         <Stack.Screen
           name="index"
           options={{
-            headerShown: false,
+            title: "My subscriptions",
+            headerRight: () => (
+              <Link
+                href="/about"
+                style={{
+                  color: theme.primary,
+                  fontSize: FontSize.body,
+                  paddingHorizontal: 10,
+                }}
+              >
+                About
+              </Link>
+            ),
           }}
         />
+        <Stack.Screen name="about" options={{ title: "About SubTrack" }} />
+        <Stack.Screen name="subscription/[id]" options={{ title: "" }} />
+        <Stack.Screen name="+not-found" options={{ title: "Page not found" }} />
       </Stack>
     </>
   );

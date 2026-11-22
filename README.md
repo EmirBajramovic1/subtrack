@@ -62,6 +62,28 @@ SubTrack is a mobile application for tracking recurring subscriptions and monthl
 
 Deletion only changes local state for now. Refreshing restores the six mock subscriptions.
 
+### Completed in Lab 7
+
+- Themed stack headers with an About link and app description screen
+- Dynamic `/subscription/[id]` route opened by tapping a card
+- Details with service artwork, cost summaries, renewal date and optional notes
+- Header titles taken from the selected subscription
+- Shared date formatting for cards and details
+- Unknown subscription and unmatched-address empty states
+- Back button with a safe fallback for directly opened addresses
+- Typed routes to catch invalid navigation paths during typechecking
+- Existing list filters, scroll position and long-press deletion retained on return
+
+### Navigation checks
+
+Start `npx expo start --web`, then check `/`, `/about` and `/_sitemap`.
+Open `/subscription/1` and `/subscription/4` for valid details, `/subscription/99`
+for an unknown subscription, and `/subscriptions/4` for an unmatched address.
+Open a valid details address in a new tab and use **Back to the list**.
+On a phone, verify header back and the platform back gesture after opening a card,
+and check long-press deletion and both colour schemes.
+Run `npx tsc --noEmit` for type checks.
+
 ## Screenshots
 
 ### Light Mode

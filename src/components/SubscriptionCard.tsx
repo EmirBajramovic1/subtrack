@@ -11,15 +11,18 @@ import {
 import { FontSize, Radius, Spacing } from "@/constants/theme";
 import { useTheme } from "@/hooks/use-theme";
 import type { Subscription } from "@/types";
+import { formatDate } from "@/utils/format";
 
 type SubscriptionCardProps = {
   subscription: Subscription;
+  onPress: () => void;
   onLongPress: () => void;
   style?: StyleProp<ViewStyle>;
 };
 
 export default function SubscriptionCard({
   subscription,
+  onPress,
   onLongPress,
   style,
 }: SubscriptionCardProps) {
@@ -46,11 +49,11 @@ export default function SubscriptionCard({
 
   return (
     <Pressable
-      onPress={() => console.log("Open", subscription.id)}
+      onPress={onPress}
       onLongPress={onLongPress}
       accessibilityRole="button"
-      accessibilityLabel={`${subscription.service_name}, ${subscription.price.toFixed(2)} KM, billed ${subscription.billing_cycle}, next renewal ${subscription.next_renewal_date.split("-").reverse().join(".")}`}
-      accessibilityHint="Long press to delete"
+      accessibilityLabel={`${subscription.service_name}, ${subscription.price.toFixed(2)} KM, billed ${subscription.billing_cycle}, next renewal ${formatDate(subscription.next_renewal_date)}`}
+      accessibilityHint="Opens subscription details. Long press to delete."
       android_ripple={{ color: theme.border }}
       style={({ pressed }) => [
         styles.card,
@@ -102,8 +105,7 @@ export default function SubscriptionCard({
         </View>
 
         <Text style={[styles.details, { color: theme.muted }]}>
-          Next renewal:{" "}
-          {subscription.next_renewal_date.split("-").reverse().join(".")}
+          Next renewal: {formatDate(subscription.next_renewal_date)}
         </Text>
       </View>
     </Pressable>
