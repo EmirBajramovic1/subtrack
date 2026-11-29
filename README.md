@@ -1,6 +1,6 @@
 # SubTrack
 
-SubTrack is a mobile application for tracking recurring subscriptions and monthly and yearly expenses. It currently uses mock data; adding subscriptions and persistent storage are planned for later labs.
+SubTrack is a mobile application for tracking recurring subscriptions and monthly and yearly expenses. It currently uses mock data, with Subscriptions and Statistics tabs and an Add subscription modal. The subscription form and persistent storage are planned for later labs.
 
 ## Technologies
 
@@ -60,7 +60,9 @@ SubTrack is a mobile application for tracking recurring subscriptions and monthl
 - Card accessibility descriptions and Android ripple feedback
 - Successfully tested scrolling through 200 temporary mock subscriptions on a phone
 
-Deletion only changes local state for now. Refreshing restores the six mock subscriptions.
+Deletion updates shared in-memory state across the list, Statistics and details.
+Refreshing restores the six mock subscriptions across all screens. Changes are
+not saved after restarting the app.
 
 ### Completed in Lab 7
 
@@ -74,15 +76,18 @@ Deletion only changes local state for now. Refreshing restores the six mock subs
 - Typed routes to catch invalid navigation paths during typechecking
 - Existing list filters, scroll position and long-press deletion retained on return
 
-### Navigation checks
+### Completed in Lab 8
 
-Start `npx expo start --web`, then check `/`, `/about` and `/_sitemap`.
-Open `/subscription/1` and `/subscription/4` for valid details, `/subscription/99`
-for an unknown subscription, and `/subscriptions/4` for an unmatched address.
-Open a valid details address in a new tab and use **Back to the list**.
-On a phone, verify header back and the platform back gesture after opening a card,
-and check long-press deletion and both colour schemes.
-Run `npx tsc --noEmit` for type checks.
+- Two native tabs with labels, SF Symbols for iOS and Material Symbols for Android
+- Separate Subscriptions and Statistics Stacks using shared themed header options
+- List and details routes moved into groups while preserving `/` and `/subscription/[id]`
+- Statistics with spending totals, billing breakdown, average cost and highest monthly cost
+- A typed link from Statistics to subscription details with the list underneath
+- An Add link in the list header opening a root-level modal above the tabs
+- Cancel and Done actions sharing a close function with a fallback to `/`
+- Initial routes for direct links to subscription details and the modal
+- A FlatList scroll-to-top hook for tapping the active Subscriptions tab
+- Navigation theme matching the device's light or dark appearance
 
 ## Screenshots
 
@@ -93,6 +98,12 @@ Run `npx tsc --noEmit` for type checks.
 ### Dark Mode
 
 ![SubTrack Dark Mode](docs/home-dark.png)
+
+### Subscription Tab
+![SubTrack Subscription Tab](docs/subscription-tab.PNG)
+
+### Stats Tab
+![SubTrack Stats Tab](docs/stats-tab.PNG)
 
 ## Development Status
 

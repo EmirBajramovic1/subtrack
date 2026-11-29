@@ -5,13 +5,17 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import BackToList from "@/components/BackToList";
 import EmptyState from "@/components/EmptyState";
 import SubscriptionDetails from "@/components/SubscriptionDetails";
+import SubscriptionLoadState from "@/components/SubscriptionLoadState";
 import { Spacing } from "@/constants/theme";
-import { getSubscription } from "@/data/api";
+import { useSubscriptions } from "@/hooks/use-subscriptions";
 
 export default function SubscriptionDetailsScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const subscription = typeof id === "string" ? getSubscription(id) : undefined;
+  const { subscriptions, status } = useSubscriptions();
+  const subscription = subscriptions.find((item) => item.id === id);
   const insets = useSafeAreaInsets();
+
+  if (status !== "ready") return <SubscriptionLoadState />;
 
   if (!subscription) {
     return (

@@ -1,5 +1,5 @@
-import { router } from "expo-router";
-import { useEffect, useState } from "react";
+import { router, useScrollToTop } from "expo-router";
+import { useRef, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
@@ -18,50 +18,26 @@ import EmptyState from "@/components/EmptyState";
 import FilterChip from "@/components/FilterChip";
 import SubscriptionCard from "@/components/SubscriptionCard";
 import { FontSize, Radius, Spacing } from "@/constants/theme";
-import { fetchSubscriptions } from "@/data/api";
+import { useSubscriptions } from "@/hooks/use-subscriptions";
 import { useTheme } from "@/hooks/use-theme";
 import type { BillingCycle, Subscription } from "@/types";
 
 export default function HomeScreen() {
   const theme = useTheme();
+  const listRef = useRef<FlatList<Subscription>>(null);
+  useScrollToTop(listRef);
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
-  const [subscriptions, setSubscriptions] = useState<Subscription[]>([]);
-  const [status, setStatus] = useState<"loading" | "error" | "ready">(
-    "loading",
-  );
-  const [attempt, setAttempt] = useState(0);
-  const [refreshing, setRefreshing] = useState(false);
+  const {
+    subscriptions,
+    status,
+    refreshing,
+    retry,
+    refresh: refreshSubscriptions,
+    deleteSubscription,
+  } = useSubscriptions();
   const [filter, setFilter] = useState<"all" | BillingCycle>("all");
   const [sort, setSort] = useState<"newest" | "cost">("newest");
-
-  useEffect(() => {
-    let ignore = false;
-
-    async function loadSubscriptions() {
-      try {
-        const data = await fetchSubscriptions();
-
-        if (!ignore) {
-          setSubscriptions(data);
-          setStatus("ready");
-        }
-      } catch {
-        if (!ignore) setStatus("error");
-      }
-    }
-
-    loadSubscriptions();
-
-    return () => {
-      ignore = true;
-    };
-  }, [attempt]);
-
-  function retry() {
-    setStatus("loading");
-    setAttempt((previous) => previous + 1);
-  }
 
   function confirmDelete(subscription: Subscription) {
     Alert.alert(
@@ -72,28 +48,17 @@ export default function HomeScreen() {
         {
           text: "Delete",
           style: "destructive",
-          onPress: () =>
-            setSubscriptions((list) =>
-              list.filter((item) => item.id !== subscription.id),
-            ),
+          onPress: () => deleteSubscription(subscription.id),
         },
       ],
     );
   }
 
   async function refresh() {
-    if (refreshing || status === "loading") return;
-
-    setRefreshing(true);
-
     try {
-      const data = await fetchSubscriptions();
-      setSubscriptions(data);
-      setStatus("ready");
+      await refreshSubscriptions();
     } catch {
       Alert.alert("Could not refresh subscriptions", "Please try again.");
-    } finally {
-      setRefreshing(false);
     }
   }
 
@@ -136,6 +101,7 @@ export default function HomeScreen() {
 
   return (
     <FlatList
+      ref={listRef}
       key={columns}
       data={sorted}
       refreshControl={

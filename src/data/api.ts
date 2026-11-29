@@ -12,7 +12,3 @@ export async function fetchSubscriptions(
 
   return subscriptions;
 }
-
-export function getSubscription(id: string): Subscription | undefined {
-  return subscriptions.find((subscription) => subscription.id === id);
-}
