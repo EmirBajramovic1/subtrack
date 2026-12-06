@@ -18,11 +18,15 @@ import EmptyState from "@/components/EmptyState";
 import FilterChip from "@/components/FilterChip";
 import SubscriptionCard from "@/components/SubscriptionCard";
 import { FontSize, Radius, Spacing } from "@/constants/theme";
-import { useSubscriptions } from "@/hooks/use-subscriptions";
+import {
+  useReloadSubscriptionsOnFocus,
+  useSubscriptions,
+} from "@/hooks/use-subscriptions";
 import { useTheme } from "@/hooks/use-theme";
 import type { BillingCycle, Subscription } from "@/types";
 
 export default function HomeScreen() {
+  useReloadSubscriptionsOnFocus();
   const theme = useTheme();
   const listRef = useRef<FlatList<Subscription>>(null);
   useScrollToTop(listRef);

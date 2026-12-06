@@ -1,7 +1,14 @@
+import { useFocusEffect } from "expo-router";
 import type { ReactNode } from "react";
-import { createContext, useContext, useEffect, useState } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useRef,
+  useState,
+} from "react";
 
-import { fetchSubscriptions } from "@/data/api";
+import { fetchSubscriptions, removeSubscription } from "@/data/api";
 import type { Subscription } from "@/types";
 
 type SubscriptionsContextValue = {
@@ -9,8 +16,10 @@ type SubscriptionsContextValue = {
   status: "loading" | "error" | "ready";
   refreshing: boolean;
   retry: () => void;
+  reload: () => Promise<void>;
   refresh: () => Promise<void>;
   deleteSubscription: (id: string) => void;
+  applySubscription: (subscription: Subscription) => void;
 };
 
 const SubscriptionsContext = createContext<SubscriptionsContextValue | null>(
@@ -22,54 +31,58 @@ export function SubscriptionsProvider({ children }: { children: ReactNode }) {
   const [status, setStatus] =
     useState<SubscriptionsContextValue["status"]>("loading");
   const [refreshing, setRefreshing] = useState(false);
-  const [attempt, setAttempt] = useState(0);
+  const request = useRef(0);
+  const refreshPending = useRef(false);
 
-  useEffect(() => {
-    let ignore = false;
-
-    async function loadSubscriptions() {
-      try {
-        const data = await fetchSubscriptions();
-
-        if (!ignore) {
-          setSubscriptions(data);
-          setStatus("ready");
-        }
-      } catch {
-        if (!ignore) setStatus("error");
+  const reload = useCallback(async () => {
+    const current = ++request.current;
+    try {
+      const data = await fetchSubscriptions();
+      if (current === request.current) {
+        setSubscriptions(data);
+        setStatus("ready");
       }
+    } catch (error) {
+      if (current === request.current) setStatus("error");
+      throw error;
     }
-
-    loadSubscriptions();
-
-    return () => {
-      ignore = true;
-    };
-  }, [attempt]);
+  }, []);
 
   function retry() {
     setStatus("loading");
-    setAttempt((previous) => previous + 1);
+    void reload().catch(() => {});
   }
 
   async function refresh() {
-    if (refreshing || status === "loading") return;
-
+    if (refreshPending.current || status === "loading") return;
+    refreshPending.current = true;
     setRefreshing(true);
-
     try {
-      const data = await fetchSubscriptions();
-      setSubscriptions(data);
-      setStatus("ready");
+      await reload();
     } finally {
+      refreshPending.current = false;
       setRefreshing(false);
     }
   }
 
   function deleteSubscription(id: string) {
+    request.current++;
+    removeSubscription(id);
     setSubscriptions((list) =>
       list.filter((subscription) => subscription.id !== id),
     );
+  }
+
+  function applySubscription(subscription: Subscription) {
+    request.current++;
+    setSubscriptions((list) =>
+      list.some((item) => item.id === subscription.id)
+        ? list.map((item) =>
+            item.id === subscription.id ? subscription : item,
+          )
+        : [subscription, ...list],
+    );
+    setStatus("ready");
   }
 
   return (
@@ -79,8 +92,10 @@ export function SubscriptionsProvider({ children }: { children: ReactNode }) {
         status,
         refreshing,
         retry,
+        reload,
         refresh,
         deleteSubscription,
+        applySubscription,
       }}
     >
       {children}
@@ -90,12 +105,18 @@ export function SubscriptionsProvider({ children }: { children: ReactNode }) {
 
 export function useSubscriptions() {
   const context = useContext(SubscriptionsContext);
-
-  if (!context) {
+  if (!context)
     throw new Error(
       "useSubscriptions must be used within SubscriptionsProvider",
     );
-  }
-
   return context;
+}
+
+export function useReloadSubscriptionsOnFocus() {
+  const { reload } = useSubscriptions();
+  useFocusEffect(
+    useCallback(() => {
+      void reload().catch(() => {});
+    }, [reload]),
+  );
 }

@@ -1,6 +1,6 @@
 # SubTrack
 
-SubTrack is a mobile application for tracking recurring subscriptions and monthly and yearly expenses. It currently uses mock data, with Subscriptions and Statistics tabs and an Add subscription modal. The subscription form and persistent storage are planned for later labs.
+SubTrack is a mobile application for tracking recurring subscriptions and monthly and yearly expenses. It uses an in-memory mock API, with Subscriptions and Statistics tabs and shared create and edit forms. Persistent storage is planned for a later lab.
 
 ## Technologies
 
@@ -61,7 +61,7 @@ SubTrack is a mobile application for tracking recurring subscriptions and monthl
 - Successfully tested scrolling through 200 temporary mock subscriptions on a phone
 
 Deletion updates shared in-memory state across the list, Statistics and details.
-Refreshing restores the six mock subscriptions across all screens. Changes are
+Refreshing retains additions, edits and deletions across all screens. Changes are
 not saved after restarting the app.
 
 ### Completed in Lab 7
@@ -88,6 +88,19 @@ not saved after restarting the app.
 - Initial routes for direct links to subscription details and the modal
 - A FlatList scroll-to-top hook for tapping the active Subscriptions tab
 - Navigation theme matching the device's light or dark appearance
+
+### Completed in Lab 9
+
+- Shared create and edit form with controlled values in one state object
+- Reusable themed FormField with labels, placeholders and validation messages
+- Monthly/yearly choice chips and an Add notes switch
+- Keyboard Next chain: service name, renewal date, optional notes, then decimal price
+- Pure validation with errors shown after Save and cleared as fields are corrected
+- Decimal comma support, calendar-date validation and positive prices
+- KeyboardAvoidingView, header offset, scroll-to-dismiss and first-tap saving
+- Mock save and update requests with a saving indicator and duplicate-submit protection
+- Edit modal opened from the details header, with prefilled values and unknown-id handling
+- Focus-based reloading and shared state updates for list, details and Statistics
 
 ## Screenshots
 

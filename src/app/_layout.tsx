@@ -38,6 +38,10 @@ export default function RootLayout() {
             options={{ title: "Add subscription", presentation: "modal" }}
           />
           <Stack.Screen
+            name="edit-subscription/[id]"
+            options={{ title: "Edit subscription", presentation: "modal" }}
+          />
+          <Stack.Screen
             name="+not-found"
             options={{ title: "Page not found" }}
           />

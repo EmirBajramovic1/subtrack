@@ -5,7 +5,10 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import EmptyState from "@/components/EmptyState";
 import SubscriptionLoadState from "@/components/SubscriptionLoadState";
 import { FontSize, Radius, Spacing } from "@/constants/theme";
-import { useSubscriptions } from "@/hooks/use-subscriptions";
+import {
+  useReloadSubscriptionsOnFocus,
+  useSubscriptions,
+} from "@/hooks/use-subscriptions";
 import { useTheme } from "@/hooks/use-theme";
 import type { Subscription } from "@/types";
 
@@ -16,6 +19,7 @@ function monthlyCost(subscription: Subscription) {
 }
 
 export default function StatisticsScreen() {
+  useReloadSubscriptionsOnFocus();
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const { subscriptions, status } = useSubscriptions();

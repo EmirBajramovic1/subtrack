@@ -1,4 +1,4 @@
-import { Stack, useLocalSearchParams } from "expo-router";
+import { Link, Stack, useLocalSearchParams } from "expo-router";
 import { View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -7,9 +7,15 @@ import EmptyState from "@/components/EmptyState";
 import SubscriptionDetails from "@/components/SubscriptionDetails";
 import SubscriptionLoadState from "@/components/SubscriptionLoadState";
 import { Spacing } from "@/constants/theme";
-import { useSubscriptions } from "@/hooks/use-subscriptions";
+import {
+  useReloadSubscriptionsOnFocus,
+  useSubscriptions,
+} from "@/hooks/use-subscriptions";
+import { useTheme } from "@/hooks/use-theme";
 
 export default function SubscriptionDetailsScreen() {
+  useReloadSubscriptionsOnFocus();
+  const theme = useTheme();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { subscriptions, status } = useSubscriptions();
   const subscription = subscriptions.find((item) => item.id === id);
@@ -38,7 +44,28 @@ export default function SubscriptionDetailsScreen() {
 
   return (
     <>
-      <Stack.Screen options={{ title: subscription.service_name }} />
+      <Stack.Screen
+        options={{
+          title: subscription.service_name,
+          headerRight: () => (
+            <Link
+              href={{
+                pathname: "/edit-subscription/[id]",
+                params: { id: subscription.id },
+              }}
+              style={{
+                color: theme.primary,
+                fontSize: 16,
+                paddingHorizontal: Spacing.sm,
+                paddingVertical: 12,
+                minHeight: 44,
+              }}
+            >
+              Edit
+            </Link>
+          ),
+        }}
+      />
       <SubscriptionDetails subscription={subscription} />
     </>
   );
